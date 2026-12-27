@@ -41,7 +41,9 @@ object QuoteSharer {
             sb.appendLine("Ukuran        : ${Formatters.decimal(calc.widthMeters)} m × ${Formatters.decimal(calc.heightMeters)} m (${Formatters.area(calc.areaPerUnit)})")
             sb.appendLine("Jumlah        : ${calc.quantity} unit (Total ${Formatters.area(calc.totalArea)})")
         }
-        sb.appendLine("Ketebalan     : ${calc.thickness}")
+        if (calc.includeThicknessFactor) {
+            sb.appendLine("Ketebalan     : ${calc.thickness}")
+        }
         sb.appendLine("Finishing     : ${calc.finishing}")
         if (draft.notes.isNotBlank()) {
             sb.appendLine("Catatan       : ${draft.notes.trim()}")
@@ -118,7 +120,9 @@ object QuoteSharer {
             sb.appendLine("Ukuran        : ${Formatters.decimal(entity.widthMeters)} m × ${Formatters.decimal(entity.heightMeters)} m (${Formatters.area(entity.areaPerUnit)})")
             sb.appendLine("Jumlah        : ${entity.quantity} unit")
         }
-        sb.appendLine("Ketebalan     : ${entity.thickness}")
+        if (entity.includeThicknessFactor) {
+            sb.appendLine("Ketebalan     : ${entity.thickness}")
+        }
         sb.appendLine("Finishing     : ${entity.finishing}")
         if (entity.notes.isNotBlank()) {
             sb.appendLine("Catatan       : ${entity.notes}")

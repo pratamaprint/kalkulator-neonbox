@@ -198,7 +198,11 @@ fun QuoteSummarySheet(
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
-                    text = "WA: ${draft.customerWhatsapp.ifBlank { "-" }}  •  Tebal: ${calc.thickness}  •  ${calc.finishing}",
+                    text = if (calc.includeThicknessFactor) {
+                        "WA: ${draft.customerWhatsapp.ifBlank { "-" }}  •  Tebal: ${calc.thickness}  •  ${calc.finishing}"
+                    } else {
+                        "WA: ${draft.customerWhatsapp.ifBlank { "-" }}  •  ${calc.finishing}"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

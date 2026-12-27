@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_pratama_launcher_1798383506946"
+        android:drawable="@drawable/ic_pratama_logo"
         android:gravity="center" />
 </layer-list>

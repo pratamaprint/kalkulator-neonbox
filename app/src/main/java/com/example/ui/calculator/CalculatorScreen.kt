@@ -1,5 +1,6 @@
 package com.example.ui.calculator
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -406,22 +407,54 @@ private fun CalculatorFormColumn(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Ketebalan / Gramasi (faktor ×${Formatters.decimal(calc.thicknessFactor)})",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    thicknessOptions.forEach { option ->
-                        SelectablePillChip(
-                            label = option,
-                            selected = draft.thickness == option,
-                            onClick = { onUpdateDraft { it.copy(thickness = option) } }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (draft.includeThicknessFactor) {
+                                "Ketebalan / Gramasi (faktor ×${Formatters.decimal(calc.thicknessFactor)})"
+                            } else {
+                                "Ketebalan / Gramasi (Nonaktif)"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (draft.includeThicknessFactor) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
+                        if (!draft.includeThicknessFactor) {
+                            Text(
+                                text = "Pengali harga dinonaktifkan (faktor ×1)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = draft.includeThicknessFactor,
+                        onCheckedChange = { enabled ->
+                            onUpdateDraft { it.copy(includeThicknessFactor = enabled) }
+                        },
+                        modifier = Modifier.testTag("switch_thickness_enabled")
+                    )
+                }
+                AnimatedVisibility(visible = draft.includeThicknessFactor) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 6.dp)
+                    ) {
+                        thicknessOptions.forEach { option ->
+                            SelectablePillChip(
+                                label = option,
+                                selected = draft.thickness == option,
+                                onClick = { onUpdateDraft { it.copy(thickness = option) } }
+                            )
+                        }
                     }
                 }
 
@@ -486,10 +519,15 @@ private fun CalculatorFormColumn(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     LedgerMetricRow(
-                        label = if (calc.isPerCm) {
-                            "Subtotal Dasar (${Formatters.decimal(calc.totalCm)} cm × ${Formatters.decimal(calc.thicknessFactor)})"
-                        } else {
-                            "Subtotal Dasar (${Formatters.area(calc.totalArea)} × ${Formatters.decimal(calc.sidesMultiplier)} × ${Formatters.decimal(calc.thicknessFactor)})"
+                        label = when {
+                            calc.isPerCm && calc.includeThicknessFactor ->
+                                "Subtotal Dasar (${Formatters.decimal(calc.totalCm)} cm × ${Formatters.decimal(calc.thicknessFactor)})"
+                            calc.isPerCm ->
+                                "Subtotal Dasar (${Formatters.decimal(calc.totalCm)} cm)"
+                            calc.includeThicknessFactor ->
+                                "Subtotal Dasar (${Formatters.area(calc.totalArea)} × ${Formatters.decimal(calc.sidesMultiplier)} × ${Formatters.decimal(calc.thicknessFactor)})"
+                            else ->
+                                "Subtotal Dasar (${Formatters.area(calc.totalArea)} × ${Formatters.decimal(calc.sidesMultiplier)})"
                         },
                         value = Formatters.rupiah(calc.baseProductTotal),
                         valueColor = accents.cyan,

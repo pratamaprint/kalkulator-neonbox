@@ -297,6 +297,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             letterCountInput = if (entity.letterCount > 0) entity.letterCount.toString() else "10",
             quantityInput = entity.quantity.toString(),
             sides = entity.sides,
+            includeThicknessFactor = entity.includeThicknessFactor,
             thickness = entity.thickness,
             finishing = entity.finishing,
             notes = entity.notes,

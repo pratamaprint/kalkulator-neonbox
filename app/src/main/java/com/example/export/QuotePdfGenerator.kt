@@ -2,6 +2,8 @@ package com.example.export
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -10,6 +12,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.example.R
 import com.example.data.local.QuotationEntity
 import com.example.data.local.WorkshopSettingsEntity
 import com.example.domain.Formatters
@@ -72,11 +75,16 @@ object QuotePdfGenerator {
         settings: WorkshopSettingsEntity,
         includeInternalCost: Boolean
     ): File {
+        val logoBitmap = runCatching {
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_pratama_logo)
+        }.getOrNull()
+
         val pdf = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = pdf.startPage(pageInfo)
-        drawPage(page.canvas, entity, settings, includeInternalCost)
+        drawPage(page.canvas, entity, settings, includeInternalCost, logoBitmap)
         pdf.finishPage(page)
+        logoBitmap?.recycle()
 
         val folder = File(context.cacheDir, "quotes").apply { if (!exists()) mkdirs() }
         val safeName = entity.quoteNumber.replace(Regex("[^A-Za-z0-9_-]"), "_")
@@ -92,7 +100,8 @@ object QuotePdfGenerator {
         canvas: Canvas,
         entity: QuotationEntity,
         settings: WorkshopSettingsEntity,
-        includeInternalCost: Boolean
+        includeInternalCost: Boolean,
+        logoBitmap: Bitmap?
     ) {
         val rightX = PAGE_WIDTH - MARGIN_H
         val contentWidth = PAGE_WIDTH - (MARGIN_H * 2)
@@ -115,19 +124,27 @@ object QuotePdfGenerator {
         fillPaint.color = CYAN
         canvas.drawRect(PAGE_WIDTH * 0.65f, 118f, PAGE_WIDTH.toFloat(), 123f, fillPaint)
 
-        // Brand title & tagline
+        // Brand logo & title
+        val textStartX = if (logoBitmap != null) {
+            val logoRect = RectF(MARGIN_H, 27f, MARGIN_H + 64f, 91f)
+            canvas.drawBitmap(logoBitmap, null, logoRect, fillPaint)
+            MARGIN_H + 76f
+        } else {
+            MARGIN_H
+        }
+
         textPaint.color = Color.WHITE
         textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        textPaint.textSize = 24f
+        textPaint.textSize = 22f
         textPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText(settings.businessName.uppercase(), MARGIN_H, 48f, textPaint)
+        canvas.drawText(settings.businessName.uppercase(), textStartX, 48f, textPaint)
 
         textPaint.color = Color.parseColor("#CBD5E1")
         textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        textPaint.textSize = 10f
-        canvas.drawText(settings.tagline, MARGIN_H, 66f, textPaint)
-        canvas.drawText(settings.address, MARGIN_H, 84f, textPaint)
-        canvas.drawText("WA: ${settings.phone}   •   ${settings.email}", MARGIN_H, 99f, textPaint)
+        textPaint.textSize = 9.5f
+        canvas.drawText(settings.tagline, textStartX, 65f, textPaint)
+        canvas.drawText(settings.address, textStartX, 82f, textPaint)
+        canvas.drawText("WA: ${settings.phone}   •   ${settings.email}", textStartX, 97f, textPaint)
 
         // Quote badge on right
         textPaint.textAlign = Paint.Align.RIGHT
@@ -202,7 +219,11 @@ object QuotePdfGenerator {
             textPaint
         )
         canvas.drawText(
-            "Ketebalan: ${entity.thickness}  |  Finishing: ${entity.finishing}",
+            if (entity.includeThicknessFactor) {
+                "Ketebalan: ${entity.thickness}  |  Finishing: ${entity.finishing}"
+            } else {
+                "Finishing: ${entity.finishing}"
+            },
             midX + 12f,
             y + 74f,
             textPaint
@@ -273,8 +294,13 @@ object QuotePdfGenerator {
             } else {
                 "${Formatters.decimal(entity.areaPerUnit * entity.quantity)} m²"
             }
+            val specNote = if (entity.includeThicknessFactor) {
+                "${entity.thickness}, ${entity.finishing}"
+            } else {
+                entity.finishing
+            }
             drawRow(
-                label = "${entity.productName} (${entity.thickness}, ${entity.finishing})",
+                label = "${entity.productName} ($specNote)",
                 qtyText = baseQtyText,
                 unitPriceText = Formatters.rupiah(entity.baseProductPricePerMeter),
                 subtotalText = Formatters.rupiah(entity.baseProductTotal)

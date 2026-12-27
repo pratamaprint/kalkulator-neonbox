@@ -72,7 +72,11 @@ object PricingCalculator {
         val qty = max(1, Formatters.parseFlexibleLong(draft.quantityInput, 1L).toInt().coerceAtMost(9999))
         val effectiveSides = if (product.allowTwoSides && draft.sides >= 2) 2 else 1
         val sidesMultiplier = if (effectiveSides == 2) 1.8 else 1.0
-        val thicknessFactor = DefaultCatalogData.thicknessPriceFactor(draft.thickness)
+        val thicknessFactor = if (draft.includeThicknessFactor) {
+            DefaultCatalogData.thicknessPriceFactor(draft.thickness)
+        } else {
+            1.0
+        }
 
         val totalCm = if (isPerCm) letterHeightCm * letterCount * qty else 0.0
         val areaPerUnit = if (isPerCm) {
@@ -186,7 +190,8 @@ object PricingCalculator {
             quantity = qty,
             sides = effectiveSides,
             sidesMultiplier = sidesMultiplier,
-            thickness = draft.thickness,
+            includeThicknessFactor = draft.includeThicknessFactor,
+            thickness = if (draft.includeThicknessFactor) draft.thickness else "Standar",
             thicknessFactor = thicknessFactor,
             finishing = draft.finishing,
             includeBaseProductPrice = draft.includeBaseProductPrice,

@@ -349,11 +349,12 @@ private fun QuotationHistoryCard(
                 overflow = TextOverflow.Ellipsis
             )
             val isPerCm = entity.pricingMode.equals("CM", ignoreCase = true)
+            val thickSuffix = if (entity.includeThicknessFactor) " • ${entity.thickness}" else ""
             Text(
                 text = if (isPerCm) {
-                    "${entity.productName} • ${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf • ${entity.quantity} set • ${entity.thickness}"
+                    "${entity.productName} • ${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf • ${entity.quantity} set$thickSuffix"
                 } else {
-                    "${entity.productName} • ${Formatters.decimal(entity.widthMeters)}×${Formatters.decimal(entity.heightMeters)} m • ${entity.quantity} unit • ${entity.thickness}"
+                    "${entity.productName} • ${Formatters.decimal(entity.widthMeters)}×${Formatters.decimal(entity.heightMeters)} m • ${entity.quantity} unit$thickSuffix"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -499,7 +500,9 @@ private fun HistoryDetailSheet(
                     LedgerMetricRow("Ukuran", "${Formatters.decimal(entity.widthMeters)} × ${Formatters.decimal(entity.heightMeters)} m")
                     LedgerMetricRow("Jumlah", "${entity.quantity} unit")
                 }
-                LedgerMetricRow("Ketebalan", entity.thickness)
+                if (entity.includeThicknessFactor) {
+                    LedgerMetricRow("Ketebalan", entity.thickness)
+                }
                 LedgerMetricRow("Finishing", entity.finishing)
                 if (materials.isNotEmpty()) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))

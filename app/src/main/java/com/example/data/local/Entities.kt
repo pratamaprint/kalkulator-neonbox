@@ -83,5 +83,6 @@ data class QuotationEntity(
     val pricePerUnit: Long,
     val pricingMode: String = "M2",
     val letterHeightCm: Double = 0.0,
-    val letterCount: Int = 0
+    val letterCount: Int = 0,
+    val includeThicknessFactor: Boolean = true
 )

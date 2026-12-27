@@ -51,6 +51,7 @@ data class QuoteDraft(
     val letterCountInput: String = "10",
     val quantityInput: String = "1",
     val sides: Int = 1,
+    val includeThicknessFactor: Boolean = true,
     val thickness: String = "3 mm",
     val finishing: String = "List Aluminium",
     val notes: String = "",
@@ -81,6 +82,7 @@ data class QuoteCalculation(
     val quantity: Int,
     val sides: Int,
     val sidesMultiplier: Double,
+    val includeThicknessFactor: Boolean,
     val thickness: String,
     val thicknessFactor: Double,
     val finishing: String,
@@ -196,6 +198,7 @@ fun QuoteCalculation.toEntity(
         pricePerUnit = pricePerUnit,
         pricingMode = pricingMode,
         letterHeightCm = letterHeightCm,
-        letterCount = letterCount
+        letterCount = letterCount,
+        includeThicknessFactor = includeThicknessFactor
     )
 }
