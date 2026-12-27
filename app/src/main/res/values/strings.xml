@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Pratama Print</string>
+    <string name="brand_title">PRATAMA PRINT</string>
+    <string name="brand_subtitle">Kalkulator Neon Box &amp; Reklame</string>
+    <string name="nav_calculator">Hitung</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_prices">Harga</string>
+    <string name="action_save_quote">Simpan</string>
+    <string name="action_share_text">Teks</string>
+    <string name="action_share_wa">WhatsApp</string>
+    <string name="action_share_pdf">PDF</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_workshop_profile">Profil Workshop</string>
+    <string name="empty_history_title">Belum ada penawaran tersimpan</string>
+    <string name="empty_history_subtitle">Hitung estimasi pertama Anda di tab Hitung lalu simpan agar muncul di riwayat lokal perangkat.</string>
+    <string name="offline_badge">Offline • Lokal</string>
+    <string name="cd_workshop_banner">Banner tampilan neon box dan huruf timbul LED Pratama Print</string>
+    <string name="cd_workshop_profile">Atur profil workshop Pratama Print</string>
+    <string name="cd_reset_draft">Reset formulir penawaran</string>
+    <string name="cd_edit_item">Ubah harga</string>
+    <string name="cd_delete_item">Hapus penawaran</string>
+    <string name="cd_duplicate_item">Buka ulang di kalkulator</string>
+    <string name="cd_expand_summary">Lihat rincian lengkap penawaran</string>
+</resources>

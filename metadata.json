@@ -1,0 +1,6 @@
+{
+  "name": "Pratama Print",
+  "description": "Kalkulator penawaran harga neon box, reklame, huruf timbul LED, banner, baliho, dan digital printing secara offline untuk Pratama Print.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
