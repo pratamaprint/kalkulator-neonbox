@@ -72,6 +72,7 @@ import com.example.domain.QuoteCalculation
 import com.example.domain.QuoteDraft
 import com.example.ui.MainUiState
 import com.example.ui.components.BlueprintDimensionPreview
+import com.example.ui.components.LetterSignBlueprintPreview
 import com.example.ui.components.LabeledInputField
 import com.example.ui.components.LedgerMetricRow
 import com.example.ui.components.SectionCard
@@ -101,8 +102,16 @@ fun CalculatorScreen(
         ?: state.products.first()
     val accents = PratamaTheme.accents
 
-    val thicknessOptions = DefaultCatalogData.thicknessOptionsByProduct[selectedProduct.id].orEmpty()
-    val finishingOptions = DefaultCatalogData.finishingOptionsByProduct[selectedProduct.id].orEmpty()
+    val thicknessOptions = rememberFallbackOptions(
+        options = DefaultCatalogData.thicknessOptionsByProduct[selectedProduct.id],
+        defaultValue = selectedProduct.defaultThickness,
+        fallbackList = listOf("2 mm", "3 mm", "5 mm", "8 mm", "280 gr", "440 gr")
+    )
+    val finishingOptions = rememberFallbackOptions(
+        options = DefaultCatalogData.finishingOptionsByProduct[selectedProduct.id],
+        defaultValue = selectedProduct.defaultFinishing,
+        fallbackList = listOf("Standar Rapi", "List Aluminium", "Cat Duco", "Laminasi Doff", "Waterproof Outdoor")
+    )
 
     if (isTwoPane) {
         Row(
@@ -223,94 +232,174 @@ private fun CalculatorFormColumn(
         // Blueprint preview + dimensions
         item(key = "dimensions_card") {
             SectionCard(
-                title = "Ukuran & Spesifikasi",
-                subtitle = "Masukkan dimensi dalam meter (m)",
+                title = if (calc.isPerCm) "Tinggi & Jumlah Huruf" else "Ukuran & Spesifikasi",
+                subtitle = if (calc.isPerCm) "Perhitungan huruf timbul akrilik per sentimeter (cm)" else "Masukkan dimensi dalam meter (m)",
                 icon = Icons.Rounded.Straighten
             ) {
-                BlueprintDimensionPreview(
-                    productId = selectedProduct.id,
-                    productName = selectedProduct.name,
-                    widthMeters = calc.widthMeters,
-                    heightMeters = calc.heightMeters,
-                    quantity = calc.quantity,
-                    sides = calc.sides,
-                    thickness = calc.thickness
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    LabeledInputField(
-                        value = draft.widthInput,
-                        onValueChange = { v ->
-                            onUpdateDraft { it.copy(widthInput = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) }
-                        },
-                        label = "Lebar",
-                        suffixText = "m",
-                        keyboardType = KeyboardType.Decimal,
-                        useMonoFont = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_width")
+                if (calc.isPerCm) {
+                    LetterSignBlueprintPreview(
+                        productName = selectedProduct.name,
+                        letterHeightCm = calc.letterHeightCm,
+                        letterCount = calc.letterCount,
+                        quantity = calc.quantity,
+                        thickness = calc.thickness
                     )
-                    LabeledInputField(
-                        value = draft.heightInput,
-                        onValueChange = { v ->
-                            onUpdateDraft { it.copy(heightInput = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) }
-                        },
-                        label = "Tinggi / Panjang",
-                        suffixText = "m",
-                        keyboardType = KeyboardType.Decimal,
-                        useMonoFont = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_height")
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LabeledInputField(
+                            value = draft.letterHeightCmInput,
+                            onValueChange = { v ->
+                                onUpdateDraft { it.copy(letterHeightCmInput = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) }
+                            },
+                            label = "Tinggi Huruf",
+                            suffixText = "cm",
+                            keyboardType = KeyboardType.Decimal,
+                            useMonoFont = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_letter_height_cm")
+                        )
+                        LabeledInputField(
+                            value = draft.letterCountInput,
+                            onValueChange = { v ->
+                                onUpdateDraft { it.copy(letterCountInput = v.filter(Char::isDigit)) }
+                            },
+                            label = "Jumlah Huruf",
+                            suffixText = "huruf",
+                            keyboardType = KeyboardType.Number,
+                            useMonoFont = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_letter_count")
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Pilihan Cepat Tinggi Huruf",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(10, 15, 20, 25, 30, 40, 50, 60).forEach { cm ->
+                            SelectablePillChip(
+                                label = "$cm cm",
+                                selected = calc.letterHeightCm == cm.toDouble(),
+                                onClick = { onUpdateDraft { it.copy(letterHeightCmInput = cm.toString()) } },
+                                selectedContainerColor = accents.amber,
+                                selectedContentColor = Color.White
+                            )
+                        }
+                    }
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                    Spacer(modifier = Modifier.height(10.dp))
                     LabeledInputField(
                         value = draft.quantityInput,
                         onValueChange = { v ->
                             onUpdateDraft { it.copy(quantityInput = v.filter(Char::isDigit)) }
                         },
-                        label = "Jumlah Unit",
-                        suffixText = "pcs",
+                        label = "Jumlah Set Tulisan",
+                        suffixText = "set",
                         keyboardType = KeyboardType.Number,
                         useMonoFont = true,
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .testTag("input_quantity")
                     )
-                    if (selectedProduct.allowTwoSides) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Tampilan Sisi",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                SelectablePillChip(
-                                    label = "1 Sisi",
-                                    selected = draft.sides == 1,
-                                    onClick = { onUpdateDraft { it.copy(sides = 1) } },
-                                    modifier = Modifier.weight(1f)
+                } else {
+                    BlueprintDimensionPreview(
+                        productId = selectedProduct.id,
+                        productName = selectedProduct.name,
+                        widthMeters = calc.widthMeters,
+                        heightMeters = calc.heightMeters,
+                        quantity = calc.quantity,
+                        sides = calc.sides,
+                        thickness = calc.thickness
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LabeledInputField(
+                            value = draft.widthInput,
+                            onValueChange = { v ->
+                                onUpdateDraft { it.copy(widthInput = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) }
+                            },
+                            label = "Lebar",
+                            suffixText = "m",
+                            keyboardType = KeyboardType.Decimal,
+                            useMonoFont = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_width")
+                        )
+                        LabeledInputField(
+                            value = draft.heightInput,
+                            onValueChange = { v ->
+                                onUpdateDraft { it.copy(heightInput = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) }
+                            },
+                            label = "Tinggi / Panjang",
+                            suffixText = "m",
+                            keyboardType = KeyboardType.Decimal,
+                            useMonoFont = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_height")
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LabeledInputField(
+                            value = draft.quantityInput,
+                            onValueChange = { v ->
+                                onUpdateDraft { it.copy(quantityInput = v.filter(Char::isDigit)) }
+                            },
+                            label = "Jumlah Unit",
+                            suffixText = "pcs",
+                            keyboardType = KeyboardType.Number,
+                            useMonoFont = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_quantity")
+                        )
+                        if (selectedProduct.allowTwoSides) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Tampilan Sisi",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                SelectablePillChip(
-                                    label = "2 Sisi",
-                                    selected = draft.sides == 2,
-                                    onClick = { onUpdateDraft { it.copy(sides = 2) } },
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    SelectablePillChip(
+                                        label = "1 Sisi",
+                                        selected = draft.sides == 1,
+                                        onClick = { onUpdateDraft { it.copy(sides = 1) } },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    SelectablePillChip(
+                                        label = "2 Sisi",
+                                        selected = draft.sides == 2,
+                                        onClick = { onUpdateDraft { it.copy(sides = 2) } },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
                             }
                         }
                     }
@@ -367,11 +456,12 @@ private fun CalculatorFormColumn(
             }
         }
 
-        // Base per-meter product price card
+        // Base per-meter / per-cm product price card
         item(key = "base_price_card") {
+            val unitLabel = if (calc.isPerCm) "cm" else "m²"
             SectionCard(
-                title = "Harga Dasar Produk / m²",
-                subtitle = "Tersimpan: ${Formatters.rupiah(selectedProduct.pricePerMeter)} / m²",
+                title = "Harga Dasar Produk / $unitLabel",
+                subtitle = "Tersimpan: ${Formatters.rupiah(selectedProduct.pricePerMeter)} / $unitLabel",
                 icon = Icons.Rounded.AutoAwesome,
                 trailing = {
                     Switch(
@@ -388,7 +478,7 @@ private fun CalculatorFormColumn(
                         onValueChange = { v ->
                             onUpdateDraft { it.copy(baseProductPriceOverride = v.filter(Char::isDigit)) }
                         },
-                        label = "Override Harga per m² (opsional)",
+                        label = "Override Harga per $unitLabel (opsional)",
                         placeholder = Formatters.number(selectedProduct.pricePerMeter),
                         prefixText = "Rp ",
                         keyboardType = KeyboardType.Number,
@@ -396,7 +486,11 @@ private fun CalculatorFormColumn(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     LedgerMetricRow(
-                        label = "Subtotal Dasar (${Formatters.area(calc.totalArea)} × ${Formatters.decimal(calc.sidesMultiplier)} × ${Formatters.decimal(calc.thicknessFactor)})",
+                        label = if (calc.isPerCm) {
+                            "Subtotal Dasar (${Formatters.decimal(calc.totalCm)} cm × ${Formatters.decimal(calc.thicknessFactor)})"
+                        } else {
+                            "Subtotal Dasar (${Formatters.area(calc.totalArea)} × ${Formatters.decimal(calc.sidesMultiplier)} × ${Formatters.decimal(calc.thicknessFactor)})"
+                        },
                         value = Formatters.rupiah(calc.baseProductTotal),
                         valueColor = accents.cyan,
                         bold = true
@@ -781,8 +875,9 @@ private fun ProductChoiceCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val priceUnit = if (product.pricingMode.equals(DefaultCatalogData.PRICING_MODE_CM, ignoreCase = true)) "cm" else "m²"
             Text(
-                text = "${Formatters.rupiahCompact(product.pricePerMeter)}/m²",
+                text = "${Formatters.rupiahCompact(product.pricePerMeter)}/$priceUnit",
                 fontFamily = JetBrainsMono,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.labelMedium,
@@ -931,7 +1026,11 @@ private fun SideLedgerPanel(
                 color = Color.White
             )
             Text(
-                text = "${calc.productName} • ${Formatters.area(calc.totalArea)} • ${calc.quantity} unit",
+                text = if (calc.isPerCm) {
+                    "${calc.productName} • ${Formatters.decimal(calc.totalCm)} cm (${calc.letterCount} huruf)"
+                } else {
+                    "${calc.productName} • ${Formatters.area(calc.totalArea)} • ${calc.quantity} unit"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFF94A3B8)
             )
@@ -972,5 +1071,19 @@ private fun SideLedgerPanel(
                 Text(if (draft.editingQuoteId != null) "Simpan Perubahan" else "Simpan Riwayat", fontWeight = FontWeight.Bold)
             }
         }
+    }
+}
+
+private fun rememberFallbackOptions(
+    options: List<String>?,
+    defaultValue: String,
+    fallbackList: List<String>
+): List<String> {
+    val base = if (!options.isNullOrEmpty()) options else fallbackList
+    val trimmed = defaultValue.trim()
+    return if (trimmed.isNotEmpty() && base.none { it.equals(trimmed, ignoreCase = true) }) {
+        listOf(trimmed) + base
+    } else {
+        base
     }
 }

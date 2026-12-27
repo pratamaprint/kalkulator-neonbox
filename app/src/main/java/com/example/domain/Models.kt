@@ -47,13 +47,15 @@ data class QuoteDraft(
     val customerWhatsapp: String = "",
     val widthInput: String = "2",
     val heightInput: String = "1",
+    val letterHeightCmInput: String = "30",
+    val letterCountInput: String = "10",
     val quantityInput: String = "1",
     val sides: Int = 1,
     val thickness: String = "3 mm",
     val finishing: String = "List Aluminium",
     val notes: String = "",
     val includeBaseProductPrice: Boolean = true,
-    val baseProductPriceOverride: String = "", // Blank = use saved DB price per m²
+    val baseProductPriceOverride: String = "", // Blank = use saved DB price per m² / cm
     val materials: Map<String, MaterialLineInput> = emptyMap(),
     val designFeeInput: String = "100000",
     val installationFeeInput: String = "350000",
@@ -67,8 +69,13 @@ data class QuoteDraft(
 data class QuoteCalculation(
     val productId: String,
     val productName: String,
+    val pricingMode: String,
+    val isPerCm: Boolean,
     val widthMeters: Double,
     val heightMeters: Double,
+    val letterHeightCm: Double,
+    val letterCount: Int,
+    val totalCm: Double,
     val areaPerUnit: Double,
     val totalArea: Double,
     val quantity: Int,
@@ -186,6 +193,9 @@ fun QuoteCalculation.toEntity(
         subtotalBeforeTax = subtotalBeforeTax,
         taxAmount = taxAmount,
         grandTotal = grandTotal,
-        pricePerUnit = pricePerUnit
+        pricePerUnit = pricePerUnit,
+        pricingMode = pricingMode,
+        letterHeightCm = letterHeightCm,
+        letterCount = letterCount
     )
 }

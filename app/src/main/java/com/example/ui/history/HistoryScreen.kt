@@ -348,8 +348,13 @@ private fun QuotationHistoryCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val isPerCm = entity.pricingMode.equals("CM", ignoreCase = true)
             Text(
-                text = "${entity.productName} • ${Formatters.decimal(entity.widthMeters)}×${Formatters.decimal(entity.heightMeters)} m • ${entity.quantity} unit • ${entity.thickness}",
+                text = if (isPerCm) {
+                    "${entity.productName} • ${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf • ${entity.quantity} set • ${entity.thickness}"
+                } else {
+                    "${entity.productName} • ${Formatters.decimal(entity.widthMeters)}×${Formatters.decimal(entity.heightMeters)} m • ${entity.quantity} unit • ${entity.thickness}"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -483,9 +488,17 @@ private fun HistoryDetailSheet(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(14.dp)
             ) {
-                LedgerMetricRow("Produk", "${entity.productName} (${entity.sides} sisi)")
-                LedgerMetricRow("Ukuran", "${Formatters.decimal(entity.widthMeters)} × ${Formatters.decimal(entity.heightMeters)} m")
-                LedgerMetricRow("Jumlah", "${entity.quantity} unit")
+                val isPerCm = entity.pricingMode.equals("CM", ignoreCase = true)
+                if (isPerCm) {
+                    LedgerMetricRow("Produk", "${entity.productName} (Per cm)")
+                    LedgerMetricRow("Tinggi Huruf", "${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf")
+                    LedgerMetricRow("Total Panjang", "${Formatters.decimal(entity.letterHeightCm * entity.letterCount * entity.quantity)} cm")
+                    LedgerMetricRow("Jumlah Set", "${entity.quantity} set")
+                } else {
+                    LedgerMetricRow("Produk", "${entity.productName} (${entity.sides} sisi)")
+                    LedgerMetricRow("Ukuran", "${Formatters.decimal(entity.widthMeters)} × ${Formatters.decimal(entity.heightMeters)} m")
+                    LedgerMetricRow("Jumlah", "${entity.quantity} unit")
+                }
                 LedgerMetricRow("Ketebalan", entity.thickness)
                 LedgerMetricRow("Finishing", entity.finishing)
                 if (materials.isNotEmpty()) {

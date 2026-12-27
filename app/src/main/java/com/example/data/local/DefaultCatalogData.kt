@@ -8,6 +8,9 @@ object DefaultCatalogData {
     const val PRODUCT_BALIHO = "baliho"
     const val PRODUCT_DIGITAL_PRINTING = "digital_printing"
 
+    const val PRICING_MODE_M2 = "M2"
+    const val PRICING_MODE_CM = "CM"
+
     const val MAT_AKRILIK = "akrilik"
     const val MAT_LED = "led"
     const val MAT_TRAFO = "trafo"
@@ -28,7 +31,8 @@ object DefaultCatalogData {
             defaultThickness = "3 mm",
             defaultFinishing = "List Aluminium",
             defaultMaterialIdsCsv = "$MAT_AKRILIK,$MAT_LED,$MAT_TRAFO,$MAT_RANGKA,$MAT_STIKER",
-            sortOrder = 1
+            sortOrder = 1,
+            pricingMode = PRICING_MODE_M2
         ),
         ProductPriceEntity(
             id = PRODUCT_REKLAME,
@@ -41,20 +45,22 @@ object DefaultCatalogData {
             defaultThickness = "4 mm",
             defaultFinishing = "Cat Duco & List Siku",
             defaultMaterialIdsCsv = "$MAT_ACP,$MAT_RANGKA,$MAT_STIKER,$MAT_LED,$MAT_TRAFO",
-            sortOrder = 2
+            sortOrder = 2,
+            pricingMode = PRICING_MODE_M2
         ),
         ProductPriceEntity(
             id = PRODUCT_HURUF_TIMBUL,
             name = "Huruf Timbul LED",
-            subtitle = "Akrilik / Galvanis Nyala",
-            pricePerMeter = 1_850_000L,
+            subtitle = "Akrilik Nyala (hitung per cm)",
+            pricePerMeter = 12_000L,
             defaultMarginPercent = 35.0,
             defaultSides = 1,
             allowTwoSides = false,
             defaultThickness = "5 mm",
             defaultFinishing = "List Samping Rapi",
             defaultMaterialIdsCsv = "$MAT_AKRILIK,$MAT_LED,$MAT_TRAFO,$MAT_ACP",
-            sortOrder = 3
+            sortOrder = 3,
+            pricingMode = PRICING_MODE_CM
         ),
         ProductPriceEntity(
             id = PRODUCT_BANNER,

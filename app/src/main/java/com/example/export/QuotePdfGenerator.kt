@@ -177,16 +177,26 @@ object QuotePdfGenerator {
         val notesLine = if (entity.notes.isNotBlank()) "Catatan: ${entity.notes.take(45)}" else "Status: ${entity.status}"
         canvas.drawText(notesLine, MARGIN_H + 14f, y + 74f, textPaint)
 
+        val isPerCm = entity.pricingMode.equals("CM", ignoreCase = true)
         textPaint.color = NAVY
         textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         textPaint.textSize = 11.5f
-        canvas.drawText("${entity.productName} (${entity.sides} Sisi)", midX + 12f, y + 40f, textPaint)
+        canvas.drawText(
+            if (isPerCm) "${entity.productName} (Per cm)" else "${entity.productName} (${entity.sides} Sisi)",
+            midX + 12f,
+            y + 40f,
+            textPaint
+        )
 
         textPaint.color = SLATE
         textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         textPaint.textSize = 9.8f
         canvas.drawText(
-            "Ukuran: ${Formatters.decimal(entity.widthMeters)} × ${Formatters.decimal(entity.heightMeters)} m  |  Qty: ${entity.quantity} unit",
+            if (isPerCm) {
+                "Tinggi: ${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf  |  ${entity.quantity} set"
+            } else {
+                "Ukuran: ${Formatters.decimal(entity.widthMeters)} × ${Formatters.decimal(entity.heightMeters)} m  |  Qty: ${entity.quantity} unit"
+            },
             midX + 12f,
             y + 57f,
             textPaint
@@ -258,9 +268,14 @@ object QuotePdfGenerator {
         }
 
         if (entity.includeBaseProductPrice && entity.baseProductTotal > 0L) {
+            val baseQtyText = if (isPerCm) {
+                "${Formatters.decimal(entity.letterHeightCm * entity.letterCount * entity.quantity)} cm"
+            } else {
+                "${Formatters.decimal(entity.areaPerUnit * entity.quantity)} m²"
+            }
             drawRow(
                 label = "${entity.productName} (${entity.thickness}, ${entity.finishing})",
-                qtyText = "${Formatters.decimal(entity.areaPerUnit * entity.quantity)} m²",
+                qtyText = baseQtyText,
                 unitPriceText = Formatters.rupiah(entity.baseProductPricePerMeter),
                 subtotalText = Formatters.rupiah(entity.baseProductTotal)
             )

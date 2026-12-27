@@ -32,9 +32,15 @@ object QuoteSharer {
         }
         sb.appendLine()
         sb.appendLine("*DETAIL PRODUK*")
-        sb.appendLine("Produk        : ${calc.productName} (${calc.sides} Sisi)")
-        sb.appendLine("Ukuran        : ${Formatters.decimal(calc.widthMeters)} m × ${Formatters.decimal(calc.heightMeters)} m (${Formatters.area(calc.areaPerUnit)})")
-        sb.appendLine("Jumlah        : ${calc.quantity} unit (Total ${Formatters.area(calc.totalArea)})")
+        if (calc.isPerCm) {
+            sb.appendLine("Produk        : ${calc.productName} (Hitung per cm)")
+            sb.appendLine("Ukuran Huruf  : Tinggi ${Formatters.decimal(calc.letterHeightCm)} cm × ${calc.letterCount} huruf")
+            sb.appendLine("Total         : ${Formatters.decimal(calc.totalCm)} cm (${calc.quantity} set)")
+        } else {
+            sb.appendLine("Produk        : ${calc.productName} (${calc.sides} Sisi)")
+            sb.appendLine("Ukuran        : ${Formatters.decimal(calc.widthMeters)} m × ${Formatters.decimal(calc.heightMeters)} m (${Formatters.area(calc.areaPerUnit)})")
+            sb.appendLine("Jumlah        : ${calc.quantity} unit (Total ${Formatters.area(calc.totalArea)})")
+        }
         sb.appendLine("Ketebalan     : ${calc.thickness}")
         sb.appendLine("Finishing     : ${calc.finishing}")
         if (draft.notes.isNotBlank()) {
@@ -102,9 +108,16 @@ object QuoteSharer {
         }
         sb.appendLine()
         sb.appendLine("*DETAIL PRODUK*")
-        sb.appendLine("Produk        : ${entity.productName} (${entity.sides} Sisi)")
-        sb.appendLine("Ukuran        : ${Formatters.decimal(entity.widthMeters)} m × ${Formatters.decimal(entity.heightMeters)} m (${Formatters.area(entity.areaPerUnit)})")
-        sb.appendLine("Jumlah        : ${entity.quantity} unit")
+        if (entity.pricingMode.equals("CM", ignoreCase = true)) {
+            val totalCm = entity.letterHeightCm * entity.letterCount * entity.quantity
+            sb.appendLine("Produk        : ${entity.productName} (Hitung per cm)")
+            sb.appendLine("Ukuran Huruf  : Tinggi ${Formatters.decimal(entity.letterHeightCm)} cm × ${entity.letterCount} huruf")
+            sb.appendLine("Total         : ${Formatters.decimal(totalCm)} cm (${entity.quantity} set)")
+        } else {
+            sb.appendLine("Produk        : ${entity.productName} (${entity.sides} Sisi)")
+            sb.appendLine("Ukuran        : ${Formatters.decimal(entity.widthMeters)} m × ${Formatters.decimal(entity.heightMeters)} m (${Formatters.area(entity.areaPerUnit)})")
+            sb.appendLine("Jumlah        : ${entity.quantity} unit")
+        }
         sb.appendLine("Ketebalan     : ${entity.thickness}")
         sb.appendLine("Finishing     : ${entity.finishing}")
         if (entity.notes.isNotBlank()) {

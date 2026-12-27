@@ -27,9 +27,13 @@ class QuotationRepository(
 
     suspend fun saveProductPrice(entity: ProductPriceEntity) = productDao.upsert(entity)
 
+    suspend fun deleteProductPrice(id: String) = productDao.deleteById(id)
+
     suspend fun resetProductPrices() = productDao.upsertAll(DefaultCatalogData.defaultProducts)
 
     suspend fun saveMaterialPrice(entity: MaterialPriceEntity) = materialDao.upsert(entity)
+
+    suspend fun deleteMaterialPrice(id: String) = materialDao.deleteById(id)
 
     suspend fun resetMaterialPrices() = materialDao.upsertAll(DefaultCatalogData.defaultMaterials)
 

@@ -293,6 +293,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             customerWhatsapp = entity.customerWhatsapp,
             widthInput = Formatters.decimal(entity.widthMeters).replace(",", "."),
             heightInput = Formatters.decimal(entity.heightMeters).replace(",", "."),
+            letterHeightCmInput = if (entity.letterHeightCm > 0.0) Formatters.decimal(entity.letterHeightCm).replace(",", ".") else "30",
+            letterCountInput = if (entity.letterCount > 0) entity.letterCount.toString() else "10",
             quantityInput = entity.quantity.toString(),
             sides = entity.sides,
             thickness = entity.thickness,
@@ -335,31 +337,71 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveProductPrice(product: ProductPriceEntity) {
+    fun saveProductPrice(product: ProductPriceEntity, isNew: Boolean = false) {
         viewModelScope.launch {
             repository.saveProductPrice(product)
-            _snackbar.emit("Harga ${product.name} disimpan")
+            _snackbar.emit(
+                if (isNew) "Produk ${product.name} ditambahkan"
+                else "Produk ${product.name} diperbarui"
+            )
+        }
+    }
+
+    fun deleteProductPrice(product: ProductPriceEntity) {
+        val currentProducts = uiState.value.products
+        if (currentProducts.size <= 1) {
+            viewModelScope.launch { _snackbar.emit("Minimal harus ada 1 produk di daftar harga") }
+            return
+        }
+        viewModelScope.launch {
+            repository.deleteProductPrice(product.id)
+            if (_draft.value.productId == product.id) {
+                val fallback = currentProducts.firstOrNull { it.id != product.id }
+                if (fallback != null) {
+                    _draft.update {
+                        it.copy(
+                            productId = fallback.id,
+                            sides = fallback.defaultSides,
+                            thickness = fallback.defaultThickness,
+                            finishing = fallback.defaultFinishing,
+                            baseProductPriceOverride = ""
+                        )
+                    }
+                }
+            }
+            _snackbar.emit("Produk ${product.name} dihapus")
         }
     }
 
     fun resetProductPrices() {
         viewModelScope.launch {
             repository.resetProductPrices()
-            _snackbar.emit("Harga produk dikembalikan ke default")
+            _snackbar.emit("Harga produk bawaan dikembalikan ke default")
         }
     }
 
-    fun saveMaterialPrice(material: MaterialPriceEntity) {
+    fun saveMaterialPrice(material: MaterialPriceEntity, isNew: Boolean = false) {
         viewModelScope.launch {
             repository.saveMaterialPrice(material)
-            _snackbar.emit("Harga bahan ${material.name} disimpan")
+            _snackbar.emit(
+                if (isNew) "Bahan ${material.name} ditambahkan"
+                else "Bahan ${material.name} diperbarui"
+            )
+        }
+    }
+
+    fun deleteMaterialPrice(material: MaterialPriceEntity) {
+        viewModelScope.launch {
+            repository.deleteMaterialPrice(material.id)
+            _draft.update { old -> old.copy(materials = old.materials - material.id) }
+            _snackbar.emit("Bahan ${material.name} dihapus")
         }
     }
 
     fun resetMaterialPrices() {
         viewModelScope.launch {
             repository.resetMaterialPrices()
-            _snackbar.emit("Harga bahan dikembalikan ke default")
+            _snackbar.emit("Harga bahan bawaan dikembalikan ke default")
         }
     }
 

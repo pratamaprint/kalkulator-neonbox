@@ -19,6 +19,9 @@ interface ProductPriceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: ProductPriceEntity)
+
+    @Query("DELETE FROM product_prices WHERE id = :id")
+    suspend fun deleteById(id: String)
 }
 
 @Dao
@@ -34,6 +37,9 @@ interface MaterialPriceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: MaterialPriceEntity)
+
+    @Query("DELETE FROM material_prices WHERE id = :id")
+    suspend fun deleteById(id: String)
 }
 
 @Dao

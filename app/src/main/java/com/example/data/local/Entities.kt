@@ -15,7 +15,8 @@ data class ProductPriceEntity(
     val defaultThickness: String,
     val defaultFinishing: String,
     val defaultMaterialIdsCsv: String,
-    val sortOrder: Int
+    val sortOrder: Int,
+    val pricingMode: String = "M2"
 )
 
 @Entity(tableName = "material_prices")
@@ -79,5 +80,8 @@ data class QuotationEntity(
     val subtotalBeforeTax: Long,
     val taxAmount: Long,
     val grandTotal: Long,
-    val pricePerUnit: Long
+    val pricePerUnit: Long,
+    val pricingMode: String = "M2",
+    val letterHeightCm: Double = 0.0,
+    val letterCount: Int = 0
 )

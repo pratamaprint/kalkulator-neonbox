@@ -93,7 +93,11 @@ fun QuoteSummarySheet(
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        text = "${calc.productName} • ${Formatters.decimal(calc.widthMeters)}×${Formatters.decimal(calc.heightMeters)} m • ${calc.quantity} unit",
+                        text = if (calc.isPerCm) {
+                            "${calc.productName} • ${Formatters.decimal(calc.letterHeightCm)} cm × ${calc.letterCount} huruf • ${calc.quantity} set"
+                        } else {
+                            "${calc.productName} • ${Formatters.decimal(calc.widthMeters)}×${Formatters.decimal(calc.heightMeters)} m • ${calc.quantity} unit"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -204,7 +208,11 @@ fun QuoteSummarySheet(
             Column {
                 if (calc.includeBaseProductPrice) {
                     LedgerMetricRow(
-                        label = "Produk Dasar (${Formatters.area(calc.totalArea)})",
+                        label = if (calc.isPerCm) {
+                            "Produk Dasar (${Formatters.decimal(calc.totalCm)} cm)"
+                        } else {
+                            "Produk Dasar (${Formatters.area(calc.totalArea)})"
+                        },
                         value = Formatters.rupiah(calc.baseProductTotal)
                     )
                 }

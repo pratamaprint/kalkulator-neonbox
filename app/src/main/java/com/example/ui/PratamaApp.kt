@@ -242,8 +242,10 @@ fun PratamaApp(viewModel: MainViewModel) {
                             products = state.products,
                             materials = state.materials,
                             onSaveProduct = viewModel::saveProductPrice,
+                            onDeleteProduct = viewModel::deleteProductPrice,
                             onResetProducts = viewModel::resetProductPrices,
                             onSaveMaterial = viewModel::saveMaterialPrice,
+                            onDeleteMaterial = viewModel::deleteMaterialPrice,
                             onResetMaterials = viewModel::resetMaterialPrices,
                             modifier = contentModifier
                         )
